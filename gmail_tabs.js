@@ -63,70 +63,286 @@
     // Storage keys
     const STORAGE_KEY = 'gmail_custom_tabs';
     const SETTINGS_KEY = 'gmail_tabs_settings';
+    const STYLE_KEY = 'gmail_tabs_style';
 
     // Global variables
     let customTabs = [];
     let isInitialized = false;
     let observer = null;
+    let currentStyle = 'minimal';
+
+    // Style definitions
+    const STYLE_OPTIONS = {
+        minimal: {
+            name: 'Minimal & Compact',
+            description: 'Clean design with subtle color accents',
+            css: `
+                .custom-gmail-tabs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    margin: 8px 0;
+                    padding: 0 16px;
+                }
+                .custom-gmail-tab {
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 4px 12px;
+                    border-radius: 12px;
+                    background-color: #f8f9fa;
+                    color: #5f6368;
+                    text-decoration: none;
+                    font-size: 13px;
+                    font-weight: 400;
+                    cursor: pointer;
+                    transition: all 0.15s ease;
+                    border: none;
+                    white-space: nowrap;
+                    position: relative;
+                    border-left: 3px solid transparent;
+                    min-height: 28px;
+                    box-sizing: border-box;
+                }
+                .custom-gmail-tab:hover {
+                    background-color: #f1f3f4;
+                    color: #202124;
+                }
+                .custom-gmail-tab.active {
+                    background-color: #e8f0fe;
+                    color: #1a73e8;
+                    font-weight: 500;
+                }
+                .custom-gmail-tab.custom-color {
+                    border-left-color: var(--tab-color);
+                }
+                .custom-gmail-tab.custom-color.active {
+                    border-left-color: var(--tab-color);
+                    border-left-width: 4px;
+                }
+            `
+        },
+        native: {
+            name: 'Gmail Native',
+            description: 'Matches Gmail\'s built-in interface exactly',
+            css: `
+                .custom-gmail-tabs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                    margin: 4px 0;
+                    padding: 0 12px;
+                }
+                .custom-gmail-tab {
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 6px 8px;
+                    border-radius: 4px;
+                    background-color: transparent;
+                    color: #202124;
+                    font-size: 14px;
+                    font-weight: 400;
+                    cursor: pointer;
+                    transition: background-color 0.1s ease;
+                    border: none;
+                    text-align: left;
+                }
+                .custom-gmail-tab:hover {
+                    background-color: #f1f3f4;
+                }
+                .custom-gmail-tab.active {
+                    background-color: #fce8e6;
+                    color: #d93025;
+                    font-weight: 500;
+                }
+                .custom-gmail-tab.custom-color.active {
+                    background-color: color-mix(in srgb, var(--tab-color) 20%, transparent);
+                    color: var(--tab-color);
+                }
+            `
+        },
+        horizontal: {
+            name: 'Horizontal Compact',
+            description: 'Two tabs per row to save vertical space',
+            css: `
+                .custom-gmail-tabs {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 4px;
+                    margin: 8px 0;
+                    padding: 0 12px;
+                }
+                .custom-gmail-tab {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 6px 8px;
+                    border-radius: 8px;
+                    background-color: #f8f9fa;
+                    color: #5f6368;
+                    font-size: 12px;
+                    font-weight: 400;
+                    cursor: pointer;
+                    transition: all 0.15s ease;
+                    border: 1px solid #e8eaed;
+                    text-align: center;
+                }
+                .custom-gmail-tab:hover {
+                    background-color: #e8eaed;
+                    border-color: #dadce0;
+                }
+                .custom-gmail-tab.active {
+                    background-color: #e8f0fe;
+                    color: #1a73e8;
+                    border-color: #1a73e8;
+                    font-weight: 500;
+                }
+                .gmail-tabs-settings {
+                    grid-column: 1 / -1;
+                    justify-self: center;
+                }
+            `
+        },
+        pill: {
+            name: 'Pill Style',
+            description: 'Ultra-compact pill buttons with color backgrounds',
+            css: `
+                .custom-gmail-tabs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 3px;
+                    margin: 6px 0;
+                    padding: 0 16px;
+                }
+                .custom-gmail-tab {
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 3px 10px;
+                    border-radius: 20px;
+                    background-color: #f1f3f4;
+                    color: #5f6368;
+                    font-size: 12px;
+                    font-weight: 400;
+                    cursor: pointer;
+                    transition: all 0.15s ease;
+                    border: none;
+                    min-height: 24px;
+                }
+                .custom-gmail-tab:hover {
+                    background-color: #e8eaed;
+                    color: #202124;
+                }
+                .custom-gmail-tab.active {
+                    background-color: var(--tab-color, #1a73e8);
+                    color: white;
+                    font-weight: 500;
+                }
+            `
+        },
+        sidebar: {
+            name: 'Sidebar List',
+            description: 'Matches Gmail\'s label list style perfectly',
+            css: `
+                .custom-gmail-tabs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                    margin: 8px 0;
+                    padding: 0 12px;
+                    border-top: 1px solid #e8eaed;
+                    padding-top: 8px;
+                }
+                .custom-gmail-tab {
+                    display: flex;
+                    align-items: center;
+                    padding: 4px 8px;
+                    border-radius: 0 12px 12px 0;
+                    background-color: transparent;
+                    color: #5f6368;
+                    font-size: 13px;
+                    font-weight: 400;
+                    cursor: pointer;
+                    transition: all 0.15s ease;
+                    border: none;
+                    border-left: 3px solid transparent;
+                    margin-left: -12px;
+                    padding-left: 15px;
+                }
+                .custom-gmail-tab:hover {
+                    background-color: #f8f9fa;
+                    color: #202124;
+                }
+                .custom-gmail-tab.active {
+                    background-color: #fce8e6;
+                    color: #d93025;
+                    border-left-color: #d93025;
+                    font-weight: 500;
+                }
+                .custom-gmail-tab.custom-color.active {
+                    border-left-color: var(--tab-color);
+                    background-color: color-mix(in srgb, var(--tab-color) 15%, transparent);
+                    color: var(--tab-color);
+                }
+            `
+        }
+    };
 
     // CSS Styles
     const CSS_STYLES = `
         /* Custom tabs container */
         .custom-gmail-tabs {
             display: flex;
-            align-items: center;
-            margin-left: 16px;
-            gap: 8px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 2px;
+            margin: 4px 0;
+            padding: 0 12px;
         }
 
-        /* Individual tab styling */
         .custom-gmail-tab {
             display: inline-flex;
             align-items: center;
-            padding: 8px 16px;
-            border-radius: 20px;
-            background-color: #f1f3f4;
-            color: #5f6368;
-            text-decoration: none;
+            padding: 6px 8px;
+            border-radius: 4px;
+            background-color: transparent;
+            color: #202124;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 400;
             cursor: pointer;
-            transition: all 0.2s ease;
-            border: 1px solid transparent;
-            white-space: nowrap;
-            position: relative;
+            transition: background-color 0.1s ease;
+            border: none;
+            text-align: left;
         }
 
         .custom-gmail-tab:hover {
-            background-color: #e8eaed;
-            color: #202124;
+            background-color: #f1f3f4;
         }
 
         .custom-gmail-tab.active {
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            border-color: #1a73e8;
+            background-color: #fce8e6;
+            color: #d93025;
+            font-weight: 500;
         }
 
-        .custom-gmail-tab.custom-color {
-            border-width: 2px;
+        .custom-gmail-tab.custom-color.active {
+            background-color: color-mix(in srgb, var(--tab-color) 20%, transparent);
+            color: var(--tab-color);
         }
 
         /* Settings button */
         .gmail-tabs-settings {
-            background-color: #f8f9fa;
-            border: 1px solid #dadce0;
-            border-radius: 20px;
-            padding: 8px 12px;
+            background-color: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 8px;
             cursor: pointer;
-            color: #5f6368;
-            font-size: 12px;
-            margin-left: 8px;
+            color: #9aa0a6;
+            font-size: 11px;
+            margin-top: 4px;
+            text-align: left;
         }
 
         .gmail-tabs-settings:hover {
-            background-color: #e8eaed;
+            background-color: #f1f3f4;
+            color: #5f6368;
         }
 
         /* Settings modal */
@@ -243,11 +459,15 @@
     function init() {
         if (isInitialized) return;
         
-        // Load custom tabs from storage
+        // Load custom tabs and style from storage
         loadCustomTabs();
+        loadCurrentStyle();
         
-        // Add CSS styles
+        // Add base CSS styles
         GM_addStyle(CSS_STYLES);
+        
+        // Apply the selected style
+        applyStyle(currentStyle);
         
         // Wait for Gmail to load and then inject tabs
         waitForGmailLoad();
@@ -269,6 +489,34 @@
     // Save custom tabs to storage
     function saveCustomTabs() {
         GM_setValue(STORAGE_KEY, JSON.stringify(customTabs));
+    }
+
+    // Load current style from storage
+    function loadCurrentStyle() {
+        currentStyle = GM_getValue(STYLE_KEY, 'minimal');
+    }
+
+    // Save current style to storage
+    function saveCurrentStyle() {
+        GM_setValue(STYLE_KEY, currentStyle);
+    }
+
+    // Apply the selected style
+    function applyStyle(styleKey) {
+        // Remove existing custom style
+        const existingStyle = document.getElementById('gmail-tabs-dynamic-style');
+        if (existingStyle) {
+            existingStyle.remove();
+        }
+
+        // Add new style
+        const styleElement = document.createElement('style');
+        styleElement.id = 'gmail-tabs-dynamic-style';
+        styleElement.textContent = STYLE_OPTIONS[styleKey]?.css || STYLE_OPTIONS.minimal.css;
+        document.head.appendChild(styleElement);
+        
+        currentStyle = styleKey;
+        saveCurrentStyle();
     }
 
     // Wait for Gmail to load
@@ -394,7 +642,7 @@
         // Apply custom color if set
         if (tab.color && tab.color !== '#1a73e8') {
             tabElement.classList.add('custom-color');
-            tabElement.style.borderColor = tab.color;
+            tabElement.style.setProperty('--tab-color', tab.color);
         }
 
         // Add click handler
@@ -409,8 +657,8 @@
     function createSettingsButton() {
         const settingsButton = document.createElement('div');
         settingsButton.className = 'gmail-tabs-settings';
-        settingsButton.textContent = '⚙️ Manage Tabs';
-        settingsButton.title = 'Manage custom search tabs';
+        settingsButton.textContent = '⚙️ Manage Saved Searches';
+        settingsButton.title = 'Manage custom searches';
 
         settingsButton.addEventListener('click', () => {
             showSettingsModal();
@@ -525,6 +773,55 @@
         const header = document.createElement('h2');
         header.textContent = 'Manage Gmail Search Tabs';
         modalContent.appendChild(header);
+
+        // Create style selector section
+        const styleSection = document.createElement('div');
+        styleSection.style.marginBottom = '24px';
+        styleSection.style.padding = '16px';
+        styleSection.style.backgroundColor = '#f8f9fa';
+        styleSection.style.borderRadius = '8px';
+        styleSection.style.border = '1px solid #dadce0';
+
+        const styleLabel = document.createElement('label');
+        styleLabel.textContent = 'Tab Style:';
+        styleLabel.style.fontWeight = '500';
+        styleLabel.style.marginBottom = '8px';
+        styleLabel.style.display = 'block';
+        styleSection.appendChild(styleLabel);
+
+        const styleSelect = document.createElement('select');
+        styleSelect.id = 'style-selector';
+        styleSelect.style.width = '100%';
+        styleSelect.style.padding = '8px 12px';
+        styleSelect.style.border = '1px solid #dadce0';
+        styleSelect.style.borderRadius = '4px';
+        styleSelect.style.fontSize = '14px';
+        styleSelect.style.marginBottom = '8px';
+
+        // Add style options
+        Object.entries(STYLE_OPTIONS).forEach(([key, style]) => {
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = `${style.name} - ${style.description}`;
+            option.selected = key === currentStyle;
+            styleSelect.appendChild(option);
+        });
+
+        // Add preview button
+        const previewButton = document.createElement('button');
+        previewButton.className = 'btn btn-secondary';
+        previewButton.textContent = 'Preview Style';
+        previewButton.style.marginTop = '8px';
+        previewButton.addEventListener('click', () => {
+            const selectedStyle = styleSelect.value;
+            applyStyle(selectedStyle);
+            // Re-inject tabs to show new style
+            setTimeout(injectCustomTabs, 100);
+        });
+
+        styleSection.appendChild(styleSelect);
+        styleSection.appendChild(previewButton);
+        modalContent.appendChild(styleSection);
 
         // Create tabs editor container
         const tabsEditor = document.createElement('div');
@@ -704,6 +1001,16 @@
         },
 
         saveSettings: function() {
+            // Save style selection
+            const styleSelect = document.getElementById('style-selector');
+            if (styleSelect) {
+                const selectedStyle = styleSelect.value;
+                if (selectedStyle !== currentStyle) {
+                    applyStyle(selectedStyle);
+                }
+            }
+
+            // Save tab configurations
             const editors = document.querySelectorAll('.tab-editor');
             const newTabs = [];
 
@@ -728,7 +1035,7 @@
             saveCustomTabs();
             closeModal();
             
-            // Re-inject tabs
+            // Re-inject tabs with new style
             setTimeout(injectCustomTabs, 100);
         },
 
