@@ -300,13 +300,13 @@
             '.amn', // Another possible container
             'div[data-tooltip*="tab"]',
             '.aeG', // Gmail navigation area
-            '.aim', // Another Gmail navigation class
-            '.aic', // Gmail interface container
-            'div[gh="tl"]', // Gmail toolbar
-            '.gb_Zc', // Google bar container
-            '.nH .nU > .nZ', // Gmail structure selectors
-            '.nH .no .nU', // More Gmail selectors
-            'div[role="navigation"]' // ARIA navigation role
+            // '.aim', // Another Gmail navigation class
+            // '.aic', // Gmail interface container
+            // 'div[gh="tl"]', // Gmail toolbar
+            // '.gb_Zc', // Google bar container
+            // '.nH .nU > .nZ', // Gmail structure selectors
+            // '.nH .no .nU', // More Gmail selectors
+            // 'div[role="navigation"]' // ARIA navigation role
         ];
 
         for (const selector of selectors) {
@@ -491,125 +491,21 @@
                     const customTabs = document.querySelector('.custom-gmail-tabs');
                     const tabsContainer = findTabsContainer();
                     
-                    // More aggressive detection of when to re-inject
                     if (tabsContainer && !customTabs) {
                         shouldReinject = true;
-                    }
-                    
-                    // Check if we're on a page that should have tabs
-                    const currentUrl = window.location.href;
-                    if ((currentUrl.includes('#inbox') || currentUrl.includes('#search/')) && !customTabs) {
-                        shouldReinject = true;
-                    }
-                    
-                    // Check for specific Gmail interface changes
-                    if (mutation.addedNodes) {
-                        mutation.addedNodes.forEach(node => {
-                            if (node.nodeType === 1) { // Element node
-                                // Look for Gmail navigation reconstruction
-                                if (node.querySelector && (
-                                    node.querySelector('div[role="tablist"]') ||
-                                    node.textContent?.includes('Inbox') ||
-                                    node.textContent?.includes('Primary')
-                                )) {
-                                    shouldReinject = true;
-                                }
-                            }
-                        });
                     }
                 }
             });
 
             if (shouldReinject) {
-                // Multiple attempts with different delays
-                setTimeout(injectCustomTabs, 100);
                 setTimeout(injectCustomTabs, 500);
-                setTimeout(injectCustomTabs, 1000);
             }
         });
 
         observer.observe(document.body, {
             childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['class', 'aria-selected']
-        });
-    }
-
-    // Enhanced URL change detection
-    function setupUrlChangeListener() {
-        let lastUrl = window.location.href;
-        
-        // Primary URL change detection
-        const urlObserver = new MutationObserver(() => {
-            const currentUrl = window.location.href;
-            if (currentUrl !== lastUrl) {
-                lastUrl = currentUrl;
-                console.log('URL changed to:', currentUrl);
-                
-                // Re-inject tabs after URL change
-                setTimeout(() => {
-                    const customTabs = document.querySelector('.custom-gmail-tabs');
-                    if (!customTabs) {
-                        injectCustomTabs();
-                    }
-                    updateActiveTab();
-                }, 200);
-                
-                // Additional safety net
-                setTimeout(() => {
-                    const customTabs = document.querySelector('.custom-gmail-tabs');
-                    if (!customTabs) {
-                        injectCustomTabs();
-                    }
-                }, 1000);
-            }
-        });
-
-        urlObserver.observe(document.body, {
-            childList: true,
             subtree: true
         });
-
-        // Also listen for popstate and hashchange events
-        window.addEventListener('popstate', () => {
-            setTimeout(updateActiveTab, 100);
-            setTimeout(() => {
-                const customTabs = document.querySelector('.custom-gmail-tabs');
-                if (!customTabs) {
-                    injectCustomTabs();
-                }
-            }, 500);
-        });
-        
-        window.addEventListener('hashchange', () => {
-            setTimeout(updateActiveTab, 100);
-            setTimeout(() => {
-                const customTabs = document.querySelector('.custom-gmail-tabs');
-                if (!customTabs) {
-                    injectCustomTabs();
-                }
-            }, 500);
-        });
-    }
-
-    // Continuous monitoring to ensure tabs persist
-    function startContinuousMonitoring() {
-        setInterval(() => {
-            const customTabs = document.querySelector('.custom-gmail-tabs');
-            const tabsContainer = findTabsContainer();
-            
-            // Only inject if we're on a relevant Gmail page and tabs are missing
-            const currentUrl = window.location.href;
-            const isRelevantPage = currentUrl.includes('#inbox') || 
-                                 currentUrl.includes('#search/') || 
-                                 currentUrl.includes('mail.google.com/mail/u/0/#');
-            
-            if (isRelevantPage && tabsContainer && !customTabs) {
-                console.log('Re-injecting custom tabs due to missing tabs');
-                injectCustomTabs();
-            }
-        }, 2000); // Check every 2 seconds
     }
 
     // Show settings modal
@@ -798,10 +694,6 @@
     // Also try to initialize after a delay in case Gmail loads slowly
     setTimeout(init, 2000);
     setTimeout(init, 5000);
-    setTimeout(init, 10000); // Extra safety net
-
-    // Start continuous monitoring
-    setTimeout(startContinuousMonitoring, 3000);
 
     // Setup keyboard shortcuts
     setupKeyboardShortcuts();
@@ -810,13 +702,5 @@
     console.log('Gmail Custom Search Tabs script loaded');
     console.log('Press Ctrl+Shift+T to open tab settings');
     console.log('Press Ctrl+Shift+[1-9] to quickly switch to tabs');
-
-    // Debug function to help troubleshoot
-    window.gmailTabsDebug = {
-        findContainer: findTabsContainer,
-        inject: injectCustomTabs,
-        tabs: () => customTabs,
-        currentUrl: () => window.location.href
-    };
 
 })();
