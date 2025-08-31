@@ -306,7 +306,6 @@
             '.gb_Zc', // Google bar container
             '.nH .nU > .nZ', // Gmail structure selectors
             '.nH .no .nU', // More Gmail selectors
-            // 'div[role="navigation"]' // ARIA navigation role
         ];
 
         for (const selector of selectors) {
@@ -522,17 +521,49 @@
         const modalContent = document.createElement('div');
         modalContent.className = 'gmail-tabs-modal-content';
 
-        modalContent.innerHTML = `
-            <h2>Manage Gmail Search Tabs</h2>
-            <div id="tabs-editor"></div>
-            <div style="margin: 16px 0;">
-                <button class="btn btn-secondary" onclick="gmailTabs.addNewTab()">+ Add New Tab</button>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="gmailTabs.closeModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="gmailTabs.saveSettings()">Save Changes</button>
-            </div>
-        `;
+        // Create header
+        const header = document.createElement('h2');
+        header.textContent = 'Manage Gmail Search Tabs';
+        modalContent.appendChild(header);
+
+        // Create tabs editor container
+        const tabsEditor = document.createElement('div');
+        tabsEditor.id = 'tabs-editor';
+        modalContent.appendChild(tabsEditor);
+
+        // Create add button container
+        const addButtonContainer = document.createElement('div');
+        addButtonContainer.style.margin = '16px 0';
+        const addButton = document.createElement('button');
+        addButton.className = 'btn btn-secondary';
+        addButton.textContent = '+ Add New Tab';
+        addButton.addEventListener('click', () => {
+            window.gmailTabs.addNewTab();
+        });
+        addButtonContainer.appendChild(addButton);
+        modalContent.appendChild(addButtonContainer);
+
+        // Create modal actions
+        const modalActions = document.createElement('div');
+        modalActions.className = 'modal-actions';
+        
+        const cancelButton = document.createElement('button');
+        cancelButton.className = 'btn btn-secondary';
+        cancelButton.textContent = 'Cancel';
+        cancelButton.addEventListener('click', () => {
+            window.gmailTabs.closeModal();
+        });
+        
+        const saveButton = document.createElement('button');
+        saveButton.className = 'btn btn-primary';
+        saveButton.textContent = 'Save Changes';
+        saveButton.addEventListener('click', () => {
+            window.gmailTabs.saveSettings();
+        });
+        
+        modalActions.appendChild(cancelButton);
+        modalActions.appendChild(saveButton);
+        modalContent.appendChild(modalActions);
 
         modal.appendChild(modalContent);
 
@@ -556,7 +587,10 @@
         const editor = document.getElementById('tabs-editor');
         if (!editor) return;
 
-        editor.innerHTML = '';
+        // Clear existing content safely
+        while (editor.firstChild) {
+            editor.removeChild(editor.firstChild);
+        }
 
         customTabs.forEach((tab, index) => {
             const tabEditor = createTabEditor(tab, index);
@@ -570,25 +604,71 @@
         editor.className = 'tab-editor';
         editor.dataset.index = index;
 
-        editor.innerHTML = `
-            <label>Tab Name:</label>
-            <input type="text" class="tab-name" value="${tab.name}" placeholder="Tab display name">
-            
-            <label>Search Query:</label>
-            <textarea class="tab-query" placeholder="Gmail search query (e.g., has:nouserlabels -in:sent in:inbox)">${tab.query}</textarea>
-            
-            <label>Color:</label>
-            <input type="color" class="tab-color color-picker" value="${tab.color}">
-            
-            <label>
-                <input type="checkbox" class="tab-enabled" ${tab.enabled ? 'checked' : ''}> Enabled
-            </label>
-            
-            <div class="tab-editor-actions">
-                <button class="btn btn-danger" onclick="gmailTabs.removeTab(${index})">Remove</button>
-                <button class="btn btn-secondary" onclick="gmailTabs.testQuery('${tab.query.replace(/'/g, "\\'")}')">Test Query</button>
-            </div>
-        `;
+        // Tab Name
+        const nameLabel = document.createElement('label');
+        nameLabel.textContent = 'Tab Name:';
+        editor.appendChild(nameLabel);
+        
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'tab-name';
+        nameInput.value = tab.name;
+        nameInput.placeholder = 'Tab display name';
+        editor.appendChild(nameInput);
+        
+        // Search Query
+        const queryLabel = document.createElement('label');
+        queryLabel.textContent = 'Search Query:';
+        editor.appendChild(queryLabel);
+        
+        const queryTextarea = document.createElement('textarea');
+        queryTextarea.className = 'tab-query';
+        queryTextarea.placeholder = 'Gmail search query (e.g., has:nouserlabels -in:sent in:inbox)';
+        queryTextarea.value = tab.query;
+        editor.appendChild(queryTextarea);
+        
+        // Color
+        const colorLabel = document.createElement('label');
+        colorLabel.textContent = 'Color:';
+        editor.appendChild(colorLabel);
+        
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.className = 'tab-color color-picker';
+        colorInput.value = tab.color;
+        editor.appendChild(colorInput);
+        
+        // Enabled checkbox
+        const enabledLabel = document.createElement('label');
+        const enabledCheckbox = document.createElement('input');
+        enabledCheckbox.type = 'checkbox';
+        enabledCheckbox.className = 'tab-enabled';
+        enabledCheckbox.checked = tab.enabled;
+        enabledLabel.appendChild(enabledCheckbox);
+        enabledLabel.appendChild(document.createTextNode(' Enabled'));
+        editor.appendChild(enabledLabel);
+        
+        // Actions
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'tab-editor-actions';
+        
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn btn-danger';
+        removeButton.textContent = 'Remove';
+        removeButton.addEventListener('click', () => {
+            window.gmailTabs.removeTab(index);
+        });
+        
+        const testButton = document.createElement('button');
+        testButton.className = 'btn btn-secondary';
+        testButton.textContent = 'Test Query';
+        testButton.addEventListener('click', () => {
+            window.gmailTabs.testQuery(tab.query);
+        });
+        
+        actionsDiv.appendChild(removeButton);
+        actionsDiv.appendChild(testButton);
+        editor.appendChild(actionsDiv);
 
         return editor;
     }
