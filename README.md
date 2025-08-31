@@ -1,0 +1,1 @@
+A simple Google Apps Script to add tabs to Gmail inbox. 
