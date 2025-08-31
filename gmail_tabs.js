@@ -300,12 +300,12 @@
             '.amn', // Another possible container
             'div[data-tooltip*="tab"]',
             '.aeG', // Gmail navigation area
-            // '.aim', // Another Gmail navigation class
-            // '.aic', // Gmail interface container
-            // 'div[gh="tl"]', // Gmail toolbar
-            // '.gb_Zc', // Google bar container
-            // '.nH .nU > .nZ', // Gmail structure selectors
-            // '.nH .no .nU', // More Gmail selectors
+            '.aim', // Another Gmail navigation class
+            '.aic', // Gmail interface container
+            'div[gh="tl"]', // Gmail toolbar
+            '.gb_Zc', // Google bar container
+            '.nH .nU > .nZ', // Gmail structure selectors
+            '.nH .no .nU', // More Gmail selectors
             // 'div[role="navigation"]' // ARIA navigation role
         ];
 
