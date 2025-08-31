@@ -798,6 +798,10 @@
     // Also try to initialize after a delay in case Gmail loads slowly
     setTimeout(init, 2000);
     setTimeout(init, 5000);
+    setTimeout(init, 10000); // Extra safety net
+
+    // Start continuous monitoring
+    setTimeout(startContinuousMonitoring, 3000);
 
     // Setup keyboard shortcuts
     setupKeyboardShortcuts();
@@ -806,5 +810,13 @@
     console.log('Gmail Custom Search Tabs script loaded');
     console.log('Press Ctrl+Shift+T to open tab settings');
     console.log('Press Ctrl+Shift+[1-9] to quickly switch to tabs');
+
+    // Debug function to help troubleshoot
+    window.gmailTabsDebug = {
+        findContainer: findTabsContainer,
+        inject: injectCustomTabs,
+        tabs: () => customTabs,
+        currentUrl: () => window.location.href
+    };
 
 })();
