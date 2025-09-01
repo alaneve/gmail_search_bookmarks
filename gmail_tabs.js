@@ -542,7 +542,7 @@
 
         .tab-editor-footer-right {
             display: flex;
-            gap: 12px;
+            gap: 24px;
         }
 
         .gmail-tabs-modal .btn {
