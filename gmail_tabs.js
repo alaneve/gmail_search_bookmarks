@@ -392,34 +392,130 @@
         }
 
         .tab-editor {
-            border: 1px solid #dadce0;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 16px;
-            background-color: #f8f9fa;
+            border: 1px solid #e8eaed;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px rgba(60, 64, 67, 0.1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .tab-editor input, .tab-editor textarea {
+        .tab-editor:hover {
+            border-color: #dadce0;
+            box-shadow: 0 2px 6px rgba(60, 64, 67, 0.15);
+        }
+
+        .tab-editor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .tab-editor-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #202124;
+            margin: 0;
+        }
+
+        .tab-editor-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .tab-editor-main {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tab-editor-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tab-editor input[type="text"], .tab-editor textarea {
             width: 100%;
-            padding: 8px 12px;
+            padding: 12px 16px;
             border: 1px solid #dadce0;
-            border-radius: 4px;
+            border-radius: 8px;
             font-size: 14px;
-            margin-bottom: 8px;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
             box-sizing: border-box;
+            background-color: #ffffff;
+        }
+
+        .tab-editor input[type="text"]:focus, .tab-editor textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1);
+        }
+
+        .tab-editor textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Roboto Mono', monospace;
+            line-height: 1.4;
         }
 
         .tab-editor label {
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             font-weight: 500;
-            color: #202124;
+            color: #3c4043;
+            font-size: 13px;
+            letter-spacing: 0.25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .enabled-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e8eaed;
+        }
+
+        .enabled-section input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .enabled-section label {
+            margin: 0;
+            font-size: 14px;
+            cursor: pointer;
         }
 
         .tab-editor-actions {
+            grid-column: 1 / -1;
             display: flex;
-            gap: 8px;
-            margin-top: 12px;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f3f4;
         }
 
         .btn {
@@ -937,70 +1033,160 @@
         editor.className = 'tab-editor';
         editor.dataset.index = index;
 
-        // Tab Name
-        const nameLabel = document.createElement('label');
-        nameLabel.textContent = 'Tab Name:';
-        editor.appendChild(nameLabel);
+        // Header with tab title
+        const header = document.createElement('div');
+        header.className = 'tab-editor-header';
+        
+        const title = document.createElement('h3');
+        title.className = 'tab-editor-title';
+        title.textContent = tab.name || 'New Tab';
+        header.appendChild(title);
+        
+        // Visual indicator with color
+        const colorIndicator = document.createElement('div');
+        colorIndicator.style.width = '20px';
+        colorIndicator.style.height = '20px';
+        colorIndicator.style.borderRadius = '4px';
+        colorIndicator.style.backgroundColor = tab.color;
+        colorIndicator.style.border = '2px solid #fff';
+        colorIndicator.style.boxShadow = '0 0 0 1px #dadce0';
+        header.appendChild(colorIndicator);
+        
+        editor.appendChild(header);
 
+        // Form layout
+        const form = document.createElement('div');
+        form.className = 'tab-editor-form';
+        
+        // Main section (left side)
+        const mainSection = document.createElement('div');
+        mainSection.className = 'tab-editor-main';
+        
+        // Tab Name Group
+        const nameGroup = document.createElement('div');
+        nameGroup.className = 'form-group';
+        
+        const nameLabel = document.createElement('label');
+        nameLabel.textContent = 'Tab Name';
+        nameGroup.appendChild(nameLabel);
+        
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'tab-name';
         nameInput.value = tab.name;
-        nameInput.placeholder = 'Tab display name';
-        editor.appendChild(nameInput);
-
-        // Search Query
+        nameInput.placeholder = 'Enter tab display name';
+        
+        // Update title when name changes
+        nameInput.addEventListener('input', () => {
+            title.textContent = nameInput.value || 'New Tab';
+        });
+        
+        nameGroup.appendChild(nameInput);
+        mainSection.appendChild(nameGroup);
+        
+        // Search Query Group
+        const queryGroup = document.createElement('div');
+        queryGroup.className = 'form-group';
+        
         const queryLabel = document.createElement('label');
-        queryLabel.textContent = 'Search Query:';
-        editor.appendChild(queryLabel);
-
+        queryLabel.textContent = 'Gmail Search Query';
+        queryGroup.appendChild(queryLabel);
+        
         const queryTextarea = document.createElement('textarea');
         queryTextarea.className = 'tab-query';
-        queryTextarea.placeholder = 'Gmail search query (e.g., has:nouserlabels -in:sent in:inbox)';
+        queryTextarea.placeholder = 'e.g., has:nouserlabels -in:sent in:inbox';
         queryTextarea.value = tab.query;
-        editor.appendChild(queryTextarea);
-
-        // Color
+        queryGroup.appendChild(queryTextarea);
+        
+        mainSection.appendChild(queryGroup);
+        form.appendChild(mainSection);
+        
+        // Sidebar section (right side)
+        const sidebarSection = document.createElement('div');
+        sidebarSection.className = 'tab-editor-sidebar';
+        
+        // Color Group
+        const colorGroup = document.createElement('div');
+        colorGroup.className = 'form-group';
+        
         const colorLabel = document.createElement('label');
-        colorLabel.textContent = 'Color:';
-        editor.appendChild(colorLabel);
-
+        colorLabel.textContent = 'Tab Color';
+        colorGroup.appendChild(colorLabel);
+        
+        const colorSection = document.createElement('div');
+        colorSection.className = 'color-section';
+        
         const colorInput = document.createElement('input');
         colorInput.type = 'color';
         colorInput.className = 'tab-color color-picker';
         colorInput.value = tab.color;
-        editor.appendChild(colorInput);
-
-        // Enabled checkbox
-        const enabledLabel = document.createElement('label');
+        
+        // Update color indicator when color changes
+        colorInput.addEventListener('input', () => {
+            colorIndicator.style.backgroundColor = colorInput.value;
+        });
+        
+        const colorHex = document.createElement('span');
+        colorHex.textContent = tab.color;
+        colorHex.style.fontFamily = 'monospace';
+        colorHex.style.fontSize = '12px';
+        colorHex.style.color = '#5f6368';
+        
+        // Update hex display when color changes
+        colorInput.addEventListener('input', () => {
+            colorHex.textContent = colorInput.value;
+        });
+        
+        colorSection.appendChild(colorInput);
+        colorSection.appendChild(colorHex);
+        colorGroup.appendChild(colorSection);
+        sidebarSection.appendChild(colorGroup);
+        
+        // Enabled Group
+        const enabledGroup = document.createElement('div');
+        enabledGroup.className = 'form-group';
+        
+        const enabledSection = document.createElement('div');
+        enabledSection.className = 'enabled-section';
+        
         const enabledCheckbox = document.createElement('input');
         enabledCheckbox.type = 'checkbox';
         enabledCheckbox.className = 'tab-enabled';
+        enabledCheckbox.id = `enabled-${index}`;
         enabledCheckbox.checked = tab.enabled;
-        enabledLabel.appendChild(enabledCheckbox);
-        enabledLabel.appendChild(document.createTextNode(' Enabled'));
-        editor.appendChild(enabledLabel);
-
+        
+        const enabledLabel = document.createElement('label');
+        enabledLabel.textContent = 'Tab is enabled';
+        enabledLabel.htmlFor = `enabled-${index}`;
+        
+        enabledSection.appendChild(enabledCheckbox);
+        enabledSection.appendChild(enabledLabel);
+        enabledGroup.appendChild(enabledSection);
+        sidebarSection.appendChild(enabledGroup);
+        
+        form.appendChild(sidebarSection);
+        editor.appendChild(form);
+        
         // Actions
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'tab-editor-actions';
-
-        const removeButton = document.createElement('button');
-        removeButton.className = 'btn btn-danger';
-        removeButton.textContent = 'Remove';
-        removeButton.addEventListener('click', () => {
-            window.gmailTabs.removeTab(index);
-        });
-
+        
         const testButton = document.createElement('button');
         testButton.className = 'btn btn-secondary';
         testButton.textContent = 'Test Query';
         testButton.addEventListener('click', () => {
-            window.gmailTabs.testQuery(tab.query);
+            window.gmailTabs.testQuery(queryTextarea.value);
         });
-
-        actionsDiv.appendChild(removeButton);
+        
+        const removeButton = document.createElement('button');
+        removeButton.className = 'btn btn-danger';
+        removeButton.textContent = 'Remove Tab';
+        removeButton.addEventListener('click', () => {
+            window.gmailTabs.removeTab(index);
+        });
+        
         actionsDiv.appendChild(testButton);
+        actionsDiv.appendChild(removeButton);
         editor.appendChild(actionsDiv);
 
         return editor;
