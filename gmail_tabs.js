@@ -33,28 +33,28 @@
         {
             id: 'linkedin',
             name: 'LinkedIn',
-            query: 'from:linkedin.com OR from:*@linkedin.com in:inbox',
+            query: 'label:junk-mail-linkedin ',
             color: '#0077b5',
             enabled: true
         },
         {
             id: 'newsletters',
             name: 'Newsletters',
-            query: 'category:updates OR category:promotions in:inbox',
+            query: 'in:inbox label:newsletters',
             color: '#ff6d01',
             enabled: true
         },
         {
             id: 'recent_orders',
             name: 'Recent Orders',
-            query: 'subject:(order OR receipt OR purchase OR "order confirmation") in:inbox',
+            query: '(label:order-details OR label:receipts) newer_than:14d in:inbox',
             color: '#9c27b0',
             enabled: true
         },
         {
             id: 'merrill_lynch',
             name: 'Merrill Lynch',
-            query: 'from:*merrilllynch.com OR from:*ml.com OR subject:"merrill lynch" in:inbox',
+            query: 'label:banks-merrill-lynch in:inbox',
             color: '#d32f2f',
             enabled: true
         }
@@ -70,6 +70,7 @@
     let isInitialized = false;
     let observer = null;
     let currentStyle = 'minimal';
+    let lastClickedTabId = null;
 
     // Style definitions
     const STYLE_OPTIONS = {
@@ -647,7 +648,9 @@
 
         // Add click handler
         tabElement.addEventListener('click', () => {
-            executeSearch(tab.query);
+            // Immediately highlight this tab
+            updateActiveTab(tab.id);
+            executeSearch(tab.query, tab.id);
         });
 
         return tabElement;
@@ -668,7 +671,11 @@
     }
 
     // Execute Gmail search
-    function executeSearch(query) {
+    function executeSearch(query, tabId = null) {
+        if (tabId) {
+            lastClickedTabId = tabId;
+        }
+        
         const encodedQuery = encodeURIComponent(query);
         const newUrl = `https://mail.google.com/mail/u/0/#search/${encodedQuery}`;
         
@@ -682,26 +689,31 @@
             searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13 }));
         }
 
-        // Update active tab
-        setTimeout(updateActiveTab, 100);
+        // Tab highlighting is handled by the click handler directly
     }
 
-    // Update active tab based on current URL
-    function updateActiveTab() {
-        const currentUrl = window.location.href;
+    // Update active tab - can accept specific tab ID or use last clicked
+    function updateActiveTab(activeTabId = null) {
         const customTabElements = document.querySelectorAll('.custom-gmail-tab');
-
+        
+        // Use provided tab ID or fall back to last clicked
+        const targetTabId = activeTabId || lastClickedTabId;
+        
+        // Clear all active states
         customTabElements.forEach(tabElement => {
-            const query = tabElement.dataset.query;
-            const encodedQuery = encodeURIComponent(query);
-            
-            if (currentUrl.includes(`#search/${encodedQuery}`) || 
-                (query === 'in:inbox' && currentUrl.includes('#inbox'))) {
-                tabElement.classList.add('active');
-            } else {
-                tabElement.classList.remove('active');
-            }
+            tabElement.classList.remove('active');
         });
+        
+        // Highlight the target tab
+        if (targetTabId) {
+            const targetTab = Array.from(customTabElements).find(el => 
+                el.dataset.tabId === targetTabId
+            );
+            if (targetTab) {
+                targetTab.classList.add('active');
+                lastClickedTabId = targetTabId; // Update tracking
+            }
+        }
     }
 
     // Setup URL change listener
@@ -1065,7 +1077,9 @@
                 const tabIndex = parseInt(e.key) - 1;
                 const enabledTabs = customTabs.filter(tab => tab.enabled);
                 if (enabledTabs[tabIndex]) {
-                    executeSearch(enabledTabs[tabIndex].query);
+                    const tab = enabledTabs[tabIndex];
+                    updateActiveTab(tab.id);
+                    executeSearch(tab.query, tab.id);
                 }
             }
         });
