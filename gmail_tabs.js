@@ -499,6 +499,41 @@
         isInitialized = true;
     }
 
+    // DOM Utilities
+    const DOM = {
+        createElement(tag, className = '', textContent = '') {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (textContent) element.textContent = textContent;
+            return element;
+        },
+        
+        createInput(type, className, value = '', placeholder = '') {
+            const input = this.createElement('input', className);
+            input.type = type;
+            input.value = value;
+            if (placeholder) input.placeholder = placeholder;
+            return input;
+        },
+        
+        createButton(className, textContent, onClick) {
+            const button = this.createElement('button', className, textContent);
+            if (onClick) button.addEventListener('click', onClick);
+            return button;
+        },
+        
+        applyStyles(element, styles) {
+            Object.assign(element.style, styles);
+            return element;
+        },
+        
+        clearElement(element) {
+            while (element.firstChild) {
+                element.removeChild(element.firstChild);
+            }
+        }
+    };
+
     // Storage utilities
     const Storage = {
         loadTabs() {
@@ -580,65 +615,62 @@
         setupMutationObserver();
     }
 
-    // Find Gmail's tabs container
-    function findTabsContainer() {
-        // Gmail's tab container selectors (multiple possibilities due to Gmail's dynamic nature)
-        const selectors = [
-            'div[role="tablist"]',
-            '.aKh', // Gmail's tab container class
-            '.ar9', // Alternative tab container
-            '.amn', // Another possible container
-            'div[data-tooltip*="tab"]',
-            '.aeG', // Gmail navigation area
-            '.aim', // Another Gmail navigation class
-            '.aic', // Gmail interface container
-            'div[gh="tl"]', // Gmail toolbar
-            '.gb_Zc', // Google bar container
-            '.nH .nU > .nZ', // Gmail structure selectors
-            '.nH .no .nU', // More Gmail selectors
-        ];
-
-        for (const selector of selectors) {
-            const element = document.querySelector(selector);
-            if (element && element.children.length > 0) {
-                // Verify this looks like a tabs container
-                const hasTabLikeChildren = Array.from(element.children).some(child => 
-                    child.textContent && (
-                        child.textContent.includes('Inbox') ||
-                        child.textContent.includes('Sent') ||
-                        child.textContent.includes('Drafts') ||
-                        child.getAttribute('role') === 'tab'
-                    )
-                );
-                if (hasTabLikeChildren) {
+    // Gmail Detection Utilities
+    const GmailUtils = {
+        hasGmailTabIndicators(element) {
+            return Array.from(element.children).some(child => 
+                child.textContent && (
+                    CONFIG.GMAIL_INDICATORS.some(indicator => 
+                        child.textContent.includes(indicator)
+                    ) || child.getAttribute('role') === 'tab'
+                )
+            );
+        },
+        
+        findBySelectors() {
+            for (const selector of CONFIG.SELECTORS.GMAIL_TABS) {
+                const element = document.querySelector(selector);
+                if (element && element.children.length > 0 && this.hasGmailTabIndicators(element)) {
                     return element;
                 }
             }
-        }
-
-        // Enhanced fallback: look for Gmail's toolbar area
-        const toolbarElements = document.querySelectorAll('div');
-        for (const el of toolbarElements) {
-            if (el.children.length > 1) {
-                const childTexts = Array.from(el.children).map(child => child.textContent?.trim()).filter(Boolean);
-                if (childTexts.includes('Inbox') || childTexts.includes('Primary') || childTexts.includes('Social')) {
-                    return el;
+            return null;
+        },
+        
+        findByToolbarHeuristic() {
+            const toolbarElements = document.querySelectorAll('div');
+            for (const el of toolbarElements) {
+                if (el.children.length > 1) {
+                    const childTexts = Array.from(el.children)
+                        .map(child => child.textContent?.trim())
+                        .filter(Boolean);
+                    if (CONFIG.GMAIL_INDICATORS.some(indicator => childTexts.includes(indicator))) {
+                        return el;
+                    }
                 }
             }
-        }
-
-        // Last resort: look for any element containing "Inbox" that looks like a navigation
-        const allElements = document.querySelectorAll('*');
-        for (const el of allElements) {
-            if (el.textContent === 'Inbox' && 
-                el.parentElement && 
-                el.parentElement.children.length > 1 &&
-                !el.closest('.custom-gmail-tabs')) {
-                return el.parentElement;
+            return null;
+        },
+        
+        findByInboxFallback() {
+            const allElements = document.querySelectorAll('*');
+            for (const el of allElements) {
+                if (el.textContent === 'Inbox' && 
+                    el.parentElement && 
+                    el.parentElement.children.length > 1 &&
+                    !el.closest('.custom-gmail-tabs')) {
+                    return el.parentElement;
+                }
             }
+            return null;
         }
+    };
 
-        return null;
+    // Find Gmail's tabs container
+    function findTabsContainer() {
+        return GmailUtils.findBySelectors() || 
+               GmailUtils.findByToolbarHeuristic() || 
+               GmailUtils.findByInboxFallback();
     }
 
     // Inject custom tabs into Gmail
