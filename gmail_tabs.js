@@ -545,33 +545,57 @@
             gap: 12px;
         }
 
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
+        .gmail-tabs-modal .btn {
+            padding: 8px 16px !important;
+            border: none !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            background-image: none !important;
+            background-repeat: no-repeat !important;
+            text-decoration: none !important;
+            display: inline-block !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            white-space: nowrap !important;
+            user-select: none !important;
+            font-family: 'Google Sans', 'Helvetica Neue', Arial, sans-serif !important;
+            line-height: 1 !important;
+            min-width: auto !important;
+            box-shadow: none !important;
+            outline: none !important;
+            position: relative !important;
         }
 
-        .btn-primary {
-            background-color: #1a73e8;
-            color: white;
+        .gmail-tabs-modal .btn::before,
+        .gmail-tabs-modal .btn::after {
+            display: none !important;
+            content: none !important;
         }
 
-        .btn-secondary {
-            background-color: #f8f9fa;
-            color: #5f6368;
-            border: 1px solid #dadce0;
+        .gmail-tabs-modal .btn-primary {
+            background-color: #1a73e8 !important;
+            color: white !important;
+            border: 1px solid #1a73e8 !important;
         }
 
-        .btn-danger {
-            background-color: #d93025;
-            color: white;
+        .gmail-tabs-modal .btn-secondary {
+            background-color: #f8f9fa !important;
+            color: #5f6368 !important;
+            border: 1px solid #dadce0 !important;
         }
 
-        .btn:hover {
-            opacity: 0.9;
+        .gmail-tabs-modal .btn-danger {
+            background-color: #d93025 !important;
+            color: white !important;
+            border: 1px solid #d93025 !important;
+        }
+
+        .gmail-tabs-modal .btn:hover {
+            opacity: 0.9 !important;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         .modal-actions {
