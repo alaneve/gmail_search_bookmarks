@@ -1117,7 +1117,13 @@
     }
 
     // Single backup initialization in case Gmail loads slowly
-    setTimeout(init, CONFIG.TIMING.BACKUP_INIT_DELAY);
+    setTimeout(() => {
+        // Only initialize if tabs haven't been injected yet
+        const existingTabs = document.querySelector('.custom-gmail-tabs');
+        if (!existingTabs) {
+            init();
+        }
+    }, CONFIG.TIMING.BACKUP_INIT_DELAY);
 
     // Setup keyboard shortcuts
     setupKeyboardShortcuts();
