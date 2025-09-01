@@ -60,12 +60,35 @@
         }
     ];
 
-    // Storage keys
-    const STORAGE_KEY = 'gmail_custom_tabs';
-    const SETTINGS_KEY = 'gmail_tabs_settings';
-    const STYLE_KEY = 'gmail_tabs_style';
+    // Configuration
+    const CONFIG = {
+        STORAGE: {
+            TABS: 'gmail_custom_tabs',
+            STYLE: 'gmail_tabs_style'
+        },
+        TIMING: {
+            GMAIL_CHECK_INTERVAL: 1000,
+            REINJECT_DELAY: 500,
+            MODAL_POPULATE_DELAY: 0,
+            STYLE_APPLY_DELAY: 100,
+            TAB_UPDATE_DELAY: 100
+        },
+        SELECTORS: {
+            GMAIL_TABS: [
+                'div[role="tablist"]',
+                '.aKh', '.ar9', '.amn',
+                'div[data-tooltip*="tab"]',
+                '.aeG', '.aim', '.aic',
+                'div[gh="tl"]', '.gb_Zc',
+                '.nH .nU > .nZ', '.nH .no .nU'
+            ],
+            SEARCH_INPUT: 'input[name="q"], input[aria-label*="Search"]'
+        },
+        GMAIL_INDICATORS: ['Inbox', 'Sent', 'Drafts', 'Primary', 'Social'],
+        DEFAULT_COLOR: '#1a73e8'
+    };
 
-    // Global variables
+    // State
     let customTabs = [];
     let isInitialized = false;
     let observer = null;
@@ -476,30 +499,48 @@
         isInitialized = true;
     }
 
+    // Storage utilities
+    const Storage = {
+        loadTabs() {
+            const savedTabs = GM_getValue(CONFIG.STORAGE.TABS, null);
+            return savedTabs ? JSON.parse(savedTabs) : [...DEFAULT_TABS];
+        },
+        
+        saveTabs(tabs) {
+            GM_setValue(CONFIG.STORAGE.TABS, JSON.stringify(tabs));
+        },
+        
+        loadStyle() {
+            return GM_getValue(CONFIG.STORAGE.STYLE, 'minimal');
+        },
+        
+        saveStyle(style) {
+            GM_setValue(CONFIG.STORAGE.STYLE, style);
+        }
+    };
+
     // Load custom tabs from storage
     function loadCustomTabs() {
-        const savedTabs = GM_getValue(STORAGE_KEY, null);
-        if (savedTabs) {
-            customTabs = JSON.parse(savedTabs);
-        } else {
-            customTabs = [...DEFAULT_TABS];
-            saveCustomTabs();
+        customTabs = Storage.loadTabs();
+        if (customTabs.length === DEFAULT_TABS.length && 
+            customTabs.every((tab, i) => tab.id === DEFAULT_TABS[i].id)) {
+            saveCustomTabs(); // Save defaults if first run
         }
     }
 
     // Save custom tabs to storage
     function saveCustomTabs() {
-        GM_setValue(STORAGE_KEY, JSON.stringify(customTabs));
+        Storage.saveTabs(customTabs);
     }
 
     // Load current style from storage
     function loadCurrentStyle() {
-        currentStyle = GM_getValue(STYLE_KEY, 'minimal');
+        currentStyle = Storage.loadStyle();
     }
 
     // Save current style to storage
     function saveCurrentStyle() {
-        GM_setValue(STYLE_KEY, currentStyle);
+        Storage.saveStyle(currentStyle);
     }
 
     // Apply the selected style
@@ -529,7 +570,7 @@
                 injectCustomTabs();
                 setupUrlChangeListener();
             } else {
-                setTimeout(checkForGmail, 1000);
+                setTimeout(checkForGmail, CONFIG.TIMING.GMAIL_CHECK_INTERVAL);
             }
         };
 
