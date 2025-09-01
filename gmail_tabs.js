@@ -75,14 +75,8 @@
         },
         SELECTORS: {
             GMAIL_TABS: [
-                'div[role="tablist"]',
-                '.aKh', '.ar9', '.amn',
-                'div[data-tooltip*="tab"]',
-                '.aeG', '.aim', '.aic',
-                'div[gh="tl"]', '.gb_Zc',
-                '.nH .nU > .nZ', '.nH .no .nU'
-            ],
-            SEARCH_INPUT: 'input[name="q"], input[aria-label*="Search"]'
+                'div[data-tooltip="Inbox"]'
+            ]
         },
         GMAIL_INDICATORS: ['Inbox', 'Sent', 'Drafts', 'Primary', 'Social'],
         DEFAULT_COLOR: '#1a73e8'
