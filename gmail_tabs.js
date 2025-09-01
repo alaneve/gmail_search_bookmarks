@@ -68,17 +68,13 @@
         },
         TIMING: {
             GMAIL_CHECK_INTERVAL: 1000,
-            REINJECT_DELAY: 500,
-            MODAL_POPULATE_DELAY: 0,
-            STYLE_APPLY_DELAY: 100,
-            TAB_UPDATE_DELAY: 100
+            BACKUP_INIT_DELAY: 3000
         },
         SELECTORS: {
             GMAIL_TABS: [
                 'div[data-tooltip="Inbox"]'
             ]
         },
-        GMAIL_INDICATORS: ['Inbox', 'Sent', 'Drafts', 'Primary', 'Social'],
         DEFAULT_COLOR: '#1a73e8'
     };
 
@@ -611,49 +607,12 @@
 
     // Gmail Detection Utilities
     const GmailUtils = {
-        hasGmailTabIndicators(element) {
-            return Array.from(element.children).some(child => 
-                child.textContent && (
-                    CONFIG.GMAIL_INDICATORS.some(indicator => 
-                        child.textContent.includes(indicator)
-                    ) || child.getAttribute('role') === 'tab'
-                )
-            );
-        },
-        
         findBySelectors() {
+            // Use the reliable data-tooltip selector
             for (const selector of CONFIG.SELECTORS.GMAIL_TABS) {
                 const element = document.querySelector(selector);
-                if (element && element.children.length > 0 && this.hasGmailTabIndicators(element)) {
+                if (element) {
                     return element;
-                }
-            }
-            return null;
-        },
-        
-        findByToolbarHeuristic() {
-            const toolbarElements = document.querySelectorAll('div');
-            for (const el of toolbarElements) {
-                if (el.children.length > 1) {
-                    const childTexts = Array.from(el.children)
-                        .map(child => child.textContent?.trim())
-                        .filter(Boolean);
-                    if (CONFIG.GMAIL_INDICATORS.some(indicator => childTexts.includes(indicator))) {
-                        return el;
-                    }
-                }
-            }
-            return null;
-        },
-        
-        findByInboxFallback() {
-            const allElements = document.querySelectorAll('*');
-            for (const el of allElements) {
-                if (el.textContent === 'Inbox' && 
-                    el.parentElement && 
-                    el.parentElement.children.length > 1 &&
-                    !el.closest('.custom-gmail-tabs')) {
-                    return el.parentElement;
                 }
             }
             return null;
@@ -662,9 +621,7 @@
 
     // Find Gmail's tabs container
     function findTabsContainer() {
-        return GmailUtils.findBySelectors() || 
-               GmailUtils.findByToolbarHeuristic() || 
-               GmailUtils.findByInboxFallback();
+        return GmailUtils.findBySelectors();
     }
 
     // Inject custom tabs into Gmail
@@ -1159,9 +1116,8 @@
         init();
     }
 
-    // Also try to initialize after a delay in case Gmail loads slowly
-    setTimeout(init, 2000);
-    setTimeout(init, 5000);
+    // Single backup initialization in case Gmail loads slowly
+    setTimeout(init, CONFIG.TIMING.BACKUP_INIT_DELAY);
 
     // Setup keyboard shortcuts
     setupKeyboardShortcuts();
