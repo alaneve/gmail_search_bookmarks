@@ -55,7 +55,7 @@
             id: 'merrill_lynch',
             name: 'Merrill Lynch',
             query: 'label:banks-merrill-lynch in:inbox',
-            color: '#d32f2f',
+            color: '#012169',
             enabled: true
         }
     ];
