@@ -73,8 +73,7 @@
         SELECTORS: {
             GMAIL_TABS: [
                 'div[data-tooltip="Inbox"]'
-            ],
-            SEARCH_INPUT: 'input[name="q"], input[aria-label*="Search"]'
+            ]
         },
         DEFAULT_COLOR: '#1a73e8'
     };
@@ -473,20 +472,20 @@
     // Initialize the script
     function init() {
         if (isInitialized) return;
-        
+
         // Load custom tabs and style from storage
         loadCustomTabs();
         loadCurrentStyle();
-        
+
         // Add base CSS styles
         GM_addStyle(CSS_STYLES);
-        
+
         // Apply the selected style
         applyStyle(currentStyle);
-        
+
         // Wait for Gmail to load and then inject tabs
         waitForGmailLoad();
-        
+
         isInitialized = true;
     }
 
@@ -498,7 +497,7 @@
             if (textContent) element.textContent = textContent;
             return element;
         },
-        
+
         createInput(type, className, value = '', placeholder = '') {
             const input = this.createElement('input', className);
             input.type = type;
@@ -506,18 +505,18 @@
             if (placeholder) input.placeholder = placeholder;
             return input;
         },
-        
+
         createButton(className, textContent, onClick) {
             const button = this.createElement('button', className, textContent);
             if (onClick) button.addEventListener('click', onClick);
             return button;
         },
-        
+
         applyStyles(element, styles) {
             Object.assign(element.style, styles);
             return element;
         },
-        
+
         clearElement(element) {
             while (element.firstChild) {
                 element.removeChild(element.firstChild);
@@ -531,15 +530,15 @@
             const savedTabs = GM_getValue(CONFIG.STORAGE.TABS, null);
             return savedTabs ? JSON.parse(savedTabs) : [...DEFAULT_TABS];
         },
-        
+
         saveTabs(tabs) {
             GM_setValue(CONFIG.STORAGE.TABS, JSON.stringify(tabs));
         },
-        
+
         loadStyle() {
             return GM_getValue(CONFIG.STORAGE.STYLE, 'minimal');
         },
-        
+
         saveStyle(style) {
             GM_setValue(CONFIG.STORAGE.STYLE, style);
         }
@@ -548,7 +547,7 @@
     // Load custom tabs from storage
     function loadCustomTabs() {
         customTabs = Storage.loadTabs();
-        if (customTabs.length === DEFAULT_TABS.length && 
+        if (customTabs.length === DEFAULT_TABS.length &&
             customTabs.every((tab, i) => tab.id === DEFAULT_TABS[i].id)) {
             saveCustomTabs(); // Save defaults if first run
         }
@@ -582,7 +581,7 @@
         styleElement.id = 'gmail-tabs-dynamic-style';
         styleElement.textContent = STYLE_OPTIONS[styleKey]?.css || STYLE_OPTIONS.minimal.css;
         document.head.appendChild(styleElement);
-        
+
         currentStyle = styleKey;
         saveCurrentStyle();
     }
@@ -608,49 +607,12 @@
 
     // Gmail Detection Utilities
     const GmailUtils = {
-        hasGmailTabIndicators(element) {
-            return Array.from(element.children).some(child => 
-                child.textContent && (
-                    CONFIG.GMAIL_INDICATORS.some(indicator => 
-                        child.textContent.includes(indicator)
-                    ) || child.getAttribute('role') === 'tab'
-                )
-            );
-        },
-        
         findBySelectors() {
+            // Use the reliable data-tooltip selector
             for (const selector of CONFIG.SELECTORS.GMAIL_TABS) {
                 const element = document.querySelector(selector);
-                if (element && element.children.length > 0 && this.hasGmailTabIndicators(element)) {
+                if (element) {
                     return element;
-                }
-            }
-            return null;
-        },
-        
-        findByToolbarHeuristic() {
-            const toolbarElements = document.querySelectorAll('div');
-            for (const el of toolbarElements) {
-                if (el.children.length > 1) {
-                    const childTexts = Array.from(el.children)
-                        .map(child => child.textContent?.trim())
-                        .filter(Boolean);
-                    if (CONFIG.GMAIL_INDICATORS.some(indicator => childTexts.includes(indicator))) {
-                        return el;
-                    }
-                }
-            }
-            return null;
-        },
-        
-        findByInboxFallback() {
-            const allElements = document.querySelectorAll('*');
-            for (const el of allElements) {
-                if (el.textContent === 'Inbox' && 
-                    el.parentElement && 
-                    el.parentElement.children.length > 1 &&
-                    !el.closest('.custom-gmail-tabs')) {
-                    return el.parentElement;
                 }
             }
             return null;
@@ -659,9 +621,7 @@
 
     // Find Gmail's tabs container
     function findTabsContainer() {
-        return GmailUtils.findBySelectors() || 
-               GmailUtils.findByToolbarHeuristic() || 
-               GmailUtils.findByInboxFallback();
+        return GmailUtils.findBySelectors();
     }
 
     // Inject custom tabs into Gmail
@@ -739,13 +699,13 @@
         if (tabId) {
             lastClickedTabId = tabId;
         }
-        
+
         const encodedQuery = encodeURIComponent(query);
         const newUrl = `https://mail.google.com/mail/u/0/#search/${encodedQuery}`;
-        
+
         // Update URL and trigger Gmail navigation
         window.history.pushState({}, '', newUrl);
-        
+
         // Trigger Gmail's internal navigation
         const searchInput = document.querySelector('input[name="q"], input[aria-label*="Search"]');
         if (searchInput) {
@@ -759,18 +719,18 @@
     // Update active tab - can accept specific tab ID or use last clicked
     function updateActiveTab(activeTabId = null) {
         const customTabElements = document.querySelectorAll('.custom-gmail-tab');
-        
+
         // Use provided tab ID or fall back to last clicked
         const targetTabId = activeTabId || lastClickedTabId;
-        
+
         // Clear all active states
         customTabElements.forEach(tabElement => {
             tabElement.classList.remove('active');
         });
-        
+
         // Highlight the target tab
         if (targetTabId) {
-            const targetTab = Array.from(customTabElements).find(el => 
+            const targetTab = Array.from(customTabElements).find(el =>
                 el.dataset.tabId === targetTabId
             );
             if (targetTab) {
@@ -783,7 +743,7 @@
     // Setup URL change listener
     function setupUrlChangeListener() {
         let lastUrl = window.location.href;
-        
+
         const urlObserver = new MutationObserver(() => {
             const currentUrl = window.location.href;
             if (currentUrl !== lastUrl) {
@@ -813,7 +773,7 @@
                 if (mutation.type === 'childList') {
                     const customTabs = document.querySelector('.custom-gmail-tabs');
                     const tabsContainer = findTabsContainer();
-                    
+
                     if (tabsContainer && !customTabs) {
                         shouldReinject = true;
                     }
@@ -919,21 +879,21 @@
         // Create modal actions
         const modalActions = document.createElement('div');
         modalActions.className = 'modal-actions';
-        
+
         const cancelButton = document.createElement('button');
         cancelButton.className = 'btn btn-secondary';
         cancelButton.textContent = 'Cancel';
         cancelButton.addEventListener('click', () => {
             window.gmailTabs.closeModal();
         });
-        
+
         const saveButton = document.createElement('button');
         saveButton.className = 'btn btn-primary';
         saveButton.textContent = 'Save Changes';
         saveButton.addEventListener('click', () => {
             window.gmailTabs.saveSettings();
         });
-        
+
         modalActions.appendChild(cancelButton);
         modalActions.appendChild(saveButton);
         modalContent.appendChild(modalActions);
@@ -981,36 +941,36 @@
         const nameLabel = document.createElement('label');
         nameLabel.textContent = 'Tab Name:';
         editor.appendChild(nameLabel);
-        
+
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'tab-name';
         nameInput.value = tab.name;
         nameInput.placeholder = 'Tab display name';
         editor.appendChild(nameInput);
-        
+
         // Search Query
         const queryLabel = document.createElement('label');
         queryLabel.textContent = 'Search Query:';
         editor.appendChild(queryLabel);
-        
+
         const queryTextarea = document.createElement('textarea');
         queryTextarea.className = 'tab-query';
         queryTextarea.placeholder = 'Gmail search query (e.g., has:nouserlabels -in:sent in:inbox)';
         queryTextarea.value = tab.query;
         editor.appendChild(queryTextarea);
-        
+
         // Color
         const colorLabel = document.createElement('label');
         colorLabel.textContent = 'Color:';
         editor.appendChild(colorLabel);
-        
+
         const colorInput = document.createElement('input');
         colorInput.type = 'color';
         colorInput.className = 'tab-color color-picker';
         colorInput.value = tab.color;
         editor.appendChild(colorInput);
-        
+
         // Enabled checkbox
         const enabledLabel = document.createElement('label');
         const enabledCheckbox = document.createElement('input');
@@ -1020,25 +980,25 @@
         enabledLabel.appendChild(enabledCheckbox);
         enabledLabel.appendChild(document.createTextNode(' Enabled'));
         editor.appendChild(enabledLabel);
-        
+
         // Actions
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'tab-editor-actions';
-        
+
         const removeButton = document.createElement('button');
         removeButton.className = 'btn btn-danger';
         removeButton.textContent = 'Remove';
         removeButton.addEventListener('click', () => {
             window.gmailTabs.removeTab(index);
         });
-        
+
         const testButton = document.createElement('button');
         testButton.className = 'btn btn-secondary';
         testButton.textContent = 'Test Query';
         testButton.addEventListener('click', () => {
             window.gmailTabs.testQuery(tab.query);
         });
-        
+
         actionsDiv.appendChild(removeButton);
         actionsDiv.appendChild(testButton);
         editor.appendChild(actionsDiv);
@@ -1110,7 +1070,7 @@
             customTabs = newTabs;
             saveCustomTabs();
             closeModal();
-            
+
             // Re-inject tabs with new style
             setTimeout(injectCustomTabs, 100);
         },
@@ -1156,9 +1116,14 @@
         init();
     }
 
-    // Also try to initialize after a delay in case Gmail loads slowly
-    setTimeout(init, 2000);
-    setTimeout(init, 5000);
+    // Single backup initialization in case Gmail loads slowly
+    setTimeout(() => {
+        // Only initialize if tabs haven't been injected yet
+        const existingTabs = document.querySelector('.custom-gmail-tabs');
+        if (!existingTabs) {
+            init();
+        }
+    }, CONFIG.TIMING.BACKUP_INIT_DELAY);
 
     // Setup keyboard shortcuts
     setupKeyboardShortcuts();
