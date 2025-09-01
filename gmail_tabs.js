@@ -68,10 +68,7 @@
         },
         TIMING: {
             GMAIL_CHECK_INTERVAL: 1000,
-            REINJECT_DELAY: 500,
-            MODAL_POPULATE_DELAY: 0,
-            STYLE_APPLY_DELAY: 100,
-            TAB_UPDATE_DELAY: 100
+            BACKUP_INIT_DELAY: 3000
         },
         SELECTORS: {
             GMAIL_TABS: [
@@ -79,7 +76,6 @@
             ],
             SEARCH_INPUT: 'input[name="q"], input[aria-label*="Search"]'
         },
-        GMAIL_INDICATORS: ['Inbox', 'Sent', 'Drafts', 'Primary', 'Social'],
         DEFAULT_COLOR: '#1a73e8'
     };
 
