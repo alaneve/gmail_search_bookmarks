@@ -1287,24 +1287,32 @@
                 }
             }
 
-            // Save tab configurations
-            const editors = document.querySelectorAll('.tab-editor');
+            // Save tab configurations - only select tab editors that have data-index
+            const editors = document.querySelectorAll('.tab-editor[data-index]');
             const newTabs = [];
 
             editors.forEach((editor, index) => {
-                const name = editor.querySelector('.tab-name').value.trim();
-                const query = editor.querySelector('.tab-query').value.trim();
-                const color = editor.querySelector('.tab-color').value;
-                const enabled = editor.querySelector('.tab-enabled').checked;
+                const nameElement = editor.querySelector('.tab-name');
+                const queryElement = editor.querySelector('.tab-query');
+                const colorElement = editor.querySelector('.tab-color');
+                const enabledElement = editor.querySelector('.tab-enabled');
 
-                if (name && query) {
-                    newTabs.push({
-                        id: customTabs[index]?.id || 'custom_' + Date.now(),
-                        name: name,
-                        query: query,
-                        color: color,
-                        enabled: enabled
-                    });
+                // Check if all elements exist before accessing their values
+                if (nameElement && queryElement && colorElement && enabledElement) {
+                    const name = nameElement.value.trim();
+                    const query = queryElement.value.trim();
+                    const color = colorElement.value;
+                    const enabled = enabledElement.checked;
+
+                    if (name && query) {
+                        newTabs.push({
+                            id: customTabs[index]?.id || 'custom_' + Date.now(),
+                            name: name,
+                            query: query,
+                            color: color,
+                            enabled: enabled
+                        });
+                    }
                 }
             });
 
