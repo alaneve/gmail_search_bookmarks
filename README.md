@@ -7,7 +7,7 @@ A powerful userscript that adds customizable search tabs to your Gmail inbox, al
 - **Custom Search Tabs**: Create persistent tabs for any Gmail search query
 - **5 Beautiful Styles**: Choose from Minimal, Gmail Native, Horizontal, Pill, and Sidebar styles
 - **Visual Customization**: Set custom colors for each tab to match your workflow
-- **Keyboard Shortcuts**: Quick access with Ctrl+Shift+[1-9] for tabs and Ctrl+Shift+T for settings
+- **Keyboard Shortcuts**: Quick access with Ctrl+Alt+Shift+[1-9] for tabs and Ctrl+Alt+Shift+T for settings
 - **Live Preview**: Test your search queries and preview style changes directly from the settings modal
 - **Smart Tab Highlighting**: Automatically highlights the active tab based on current search
 - **Easy Management**: Intuitive settings interface with consistent styling and safe state management
@@ -56,7 +56,7 @@ You'll need a userscript manager extension installed in your browser:
 2. **Look for the new tabs** in your left sidebar below the default Gmail tabs
 3. **Open settings** by:
    - Clicking "⚙️ Manage Saved Searches" at the bottom of the custom tabs
-   - Or pressing **Ctrl+Shift+T**
+   - Or pressing **Ctrl+Alt+Shift+T**
 4. **Customize your tabs** using the intuitive settings interface
 5. **Save your changes** and start using your custom search tabs!
 
@@ -79,7 +79,7 @@ The script comes with 6 pre-configured tabs that demonstrate common Gmail workfl
 
 ### Using the Settings Interface
 
-1. **Open Settings**: Press `Ctrl+Shift+T` or click the settings button
+1. **Open Settings**: Press `Ctrl+Alt+Shift+T` or click the settings button
 2. **Add New Tab**: Click "+ Add New Tab" in the dashed box
 3. **Configure Your Tab**:
    - **Tab Name**: Display name (e.g., "Important", "Work", "Family")
@@ -174,10 +174,10 @@ Choose from 5 professionally designed styles:
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl+Shift+T` | Open/close settings modal |
-| `Ctrl+Shift+1` | Activate first custom tab |
-| `Ctrl+Shift+2` | Activate second custom tab |
-| `Ctrl+Shift+...` | Activate corresponding tab (up to 9) |
+| `Ctrl+Alt+Shift+T` | Open/close settings modal |
+| `Ctrl+Alt+Shift+1` | Activate first custom tab |
+| `Ctrl+Alt+Shift+2` | Activate second custom tab |
+| `Ctrl+Alt+Shift+...` | Activate corresponding tab (up to 9) |
 
 *Note: Shortcuts work globally in Gmail and will switch to the corresponding enabled tab.*
 
@@ -191,7 +191,7 @@ Choose from 5 professionally designed styles:
 
 **Problem**: Settings modal won't open
 - **Solution**: Ensure Tampermonkey is enabled and the script is active
-- **Check**: Try pressing `Ctrl+Shift+T` or look for the "⚙️ Manage Saved Searches" button
+- **Check**: Try pressing `Ctrl+Alt+Shift+T` or look for the "⚙️ Manage Saved Searches" button
 
 **Problem**: Search queries don't work
 - **Solution**: Test queries manually in Gmail's search box first
@@ -207,8 +207,8 @@ Open your browser's console (F12) to see helpful debug information:
 
 ```
 Gmail Custom Search Tabs script loaded
-Press Ctrl+Shift+T to open tab settings
-Press Ctrl+Shift+[1-9] to quickly switch to tabs
+Press Ctrl+Alt+Shift+T to open tab settings
+Press Ctrl+Alt+Shift+[1-9] to quickly switch to tabs
 ```
 
 ## 🏗 Advanced Usage

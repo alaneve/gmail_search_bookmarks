@@ -44,7 +44,7 @@ gmail_tabs.js
 │   └── populateTabsEditor() - Modal content population
 └── Event Handling
     ├── MutationObserver - Gmail interface change detection
-    ├── Keyboard shortcuts - Ctrl+Shift+T, Ctrl+Shift+[1-9]
+    ├── Keyboard shortcuts - Ctrl+Alt+Shift+T, Ctrl+Alt+Shift+[1-9]
     └── URL change listeners - Tab highlighting logic
 ```
 
@@ -94,12 +94,12 @@ cd gmail_tabs
 ```bash
 # Open browser console (F12) and look for:
 # "Gmail Custom Search Tabs script loaded"
-# "Press Ctrl+Shift+T to open tab settings"
-# "Press Ctrl+Shift+[1-9] to quickly switch to tabs"
+# "Press Ctrl+Alt+Shift+T to open tab settings"
+# "Press Ctrl+Alt+Shift+[1-9] to quickly switch to tabs"
 
 # Test keyboard shortcuts:
-# Ctrl+Shift+T - Opens settings modal
-# Ctrl+Shift+1-9 - Activates corresponding tab
+# Ctrl+Alt+Shift+T - Opens settings modal
+# Ctrl+Alt+Shift+1-9 - Activates corresponding tab
 ```
 
 ## Testing Instructions & CI/CD Expectations

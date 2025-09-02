@@ -1375,14 +1375,14 @@
     // Setup keyboard shortcuts
     function setupKeyboardShortcuts() {
         document.addEventListener('keydown', (e) => {
-            // Ctrl+Shift+T to open settings
-            if (e.ctrlKey && e.shiftKey && e.key === 'T') {
+            // Ctrl+Alt+Shift+T to open settings
+            if (e.ctrlKey && e.altKey && e.shiftKey && e.key === 'T') {
                 e.preventDefault();
                 showSettingsModal();
             }
 
-            // Ctrl+Shift+Number to activate tab
-            if (e.ctrlKey && e.shiftKey && e.key >= '1' && e.key <= '9') {
+            // Ctrl+Alt+Shift+Number to activate tab
+            if (e.ctrlKey && e.altKey && e.shiftKey && e.key >= '1' && e.key <= '9') {
                 e.preventDefault();
                 const tabIndex = parseInt(e.key) - 1;
                 const enabledTabs = customTabs.filter(tab => tab.enabled);
@@ -1416,7 +1416,7 @@
 
     // Console logging for debugging
     console.log('Gmail Custom Search Tabs script loaded');
-    console.log('Press Ctrl+Shift+T to open tab settings');
-    console.log('Press Ctrl+Shift+[1-9] to quickly switch to tabs');
+    console.log('Press Ctrl+Alt+Shift+T to open tab settings');
+    console.log('Press Ctrl+Alt+Shift+[1-9] to quickly switch to tabs');
 
 })();
