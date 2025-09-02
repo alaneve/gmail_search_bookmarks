@@ -84,6 +84,8 @@
     let observer = null;
     let currentStyle = 'minimal';
     let lastClickedTabId = null;
+    let modalTabs = []; // Temporary state for modal editing
+    let modalStyle = ''; // Temporary style for modal preview
 
     // Style definitions
     const STYLE_OPTIONS = {
@@ -691,6 +693,23 @@
         }
     };
 
+    // Apply style temporarily (for preview, without saving)
+    function applyStyleTemporary(styleKey) {
+        // Remove existing custom style
+        const existingStyle = document.getElementById('gmail-tabs-dynamic-style');
+        if (existingStyle) {
+            existingStyle.remove();
+        }
+
+        // Add new style
+        const styleElement = document.createElement('style');
+        styleElement.id = 'gmail-tabs-dynamic-style';
+        styleElement.textContent = STYLE_OPTIONS[styleKey]?.css || STYLE_OPTIONS.minimal.css;
+        document.head.appendChild(styleElement);
+
+        // Don't save to storage - this is just for preview
+    }
+
     // Load custom tabs from storage
     function loadCustomTabs() {
         customTabs = Storage.loadTabs();
@@ -1041,7 +1060,8 @@
         previewButton.textContent = 'Preview Style';
         previewButton.addEventListener('click', () => {
             const selectedStyle = styleSelect.value;
-            applyStyle(selectedStyle);
+            modalStyle = selectedStyle;
+            applyStyleTemporary(selectedStyle);
             // Re-inject tabs to show new style
             setTimeout(injectCustomTabs, 100);
         });
@@ -1100,12 +1120,19 @@
             }
         });
 
-        // Populate existing tabs
+        // Initialize modal state and populate existing tabs
         setTimeout(() => {
+            initializeModalState();
             populateTabsEditor();
         }, 0);
 
         return modal;
+    }
+
+    // Initialize modal state with current tabs
+    function initializeModalState() {
+        modalTabs = JSON.parse(JSON.stringify(customTabs)); // Deep copy
+        modalStyle = currentStyle; // Copy current style
     }
 
     // Populate tabs editor
@@ -1118,7 +1145,7 @@
             editor.removeChild(editor.firstChild);
         }
 
-        customTabs.forEach((tab, index) => {
+        modalTabs.forEach((tab, index) => {
             const tabEditor = createTabEditor(tab, index);
             editor.appendChild(tabEditor);
         });
@@ -1257,13 +1284,13 @@
                 color: '#1a73e8',
                 enabled: true
             };
-            customTabs.push(newTab);
+            modalTabs.push(newTab);
             populateTabsEditor();
         },
 
         removeTab: function(index) {
             if (confirm('Are you sure you want to remove this tab?')) {
-                customTabs.splice(index, 1);
+                modalTabs.splice(index, 1);
                 populateTabsEditor();
             }
         },
@@ -1282,6 +1309,7 @@
             const styleSelect = document.getElementById('style-selector');
             if (styleSelect) {
                 const selectedStyle = styleSelect.value;
+                modalStyle = selectedStyle;
                 if (selectedStyle !== currentStyle) {
                     applyStyle(selectedStyle);
                 }
@@ -1306,7 +1334,7 @@
 
                     if (name && query) {
                         newTabs.push({
-                            id: customTabs[index]?.id || 'custom_' + Date.now(),
+                            id: modalTabs[index]?.id || 'custom_' + Date.now(),
                             name: name,
                             query: query,
                             color: color,
@@ -1333,6 +1361,15 @@
         if (modal) {
             modal.remove();
         }
+        // Clear modal state
+        modalTabs = [];
+        
+        // Restore original style if it was changed during preview
+        if (modalStyle && modalStyle !== currentStyle) {
+            applyStyle(currentStyle);
+            setTimeout(injectCustomTabs, 100);
+        }
+        modalStyle = '';
     }
 
     // Setup keyboard shortcuts
