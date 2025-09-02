@@ -1080,6 +1080,7 @@
         // Create add button container
         const addButtonContainer = document.createElement('div');
         addButtonContainer.style.margin = '16px 0';
+        addButtonContainer.style.paddingLeft = '20px'; // Match tab-editor padding
         const addButton = document.createElement('button');
         addButton.className = 'btn btn-secondary';
         addButton.textContent = '+ Add New Tab';
