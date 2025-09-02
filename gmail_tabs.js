@@ -542,7 +542,7 @@
 
         .tab-editor-footer-right {
             display: flex;
-            gap: 24px;
+            gap: 16px;
         }
 
         .gmail-tabs-modal .btn {
@@ -959,27 +959,57 @@
 
         // Create style selector section
         const styleSection = document.createElement('div');
-        styleSection.style.marginBottom = '24px';
-        styleSection.style.padding = '16px';
-        styleSection.style.backgroundColor = '#f8f9fa';
-        styleSection.style.borderRadius = '8px';
-        styleSection.style.border = '1px solid #dadce0';
+        styleSection.className = 'tab-editor';
+        styleSection.style.marginBottom = '20px';
 
+        // Header
+        const styleHeader = document.createElement('div');
+        styleHeader.className = 'tab-editor-header';
+        
+        const styleTitle = document.createElement('h3');
+        styleTitle.className = 'tab-editor-title';
+        styleTitle.textContent = 'Tab Style Settings';
+        styleTitle.style.cursor = 'default';
+        styleTitle.style.padding = '0';
+        styleHeader.appendChild(styleTitle);
+        styleSection.appendChild(styleHeader);
+
+        // Form content
+        const styleForm = document.createElement('div');
+        styleForm.className = 'tab-editor-form';
+        
+        const styleMain = document.createElement('div');
+        styleMain.className = 'tab-editor-main';
+        
+        // Style selector group
+        const styleGroup = document.createElement('div');
+        styleGroup.className = 'form-group';
+        
         const styleLabel = document.createElement('label');
-        styleLabel.textContent = 'Tab Style:';
-        styleLabel.style.fontWeight = '500';
-        styleLabel.style.marginBottom = '8px';
-        styleLabel.style.display = 'block';
-        styleSection.appendChild(styleLabel);
+        styleLabel.textContent = 'Choose Tab Style';
+        styleGroup.appendChild(styleLabel);
 
         const styleSelect = document.createElement('select');
         styleSelect.id = 'style-selector';
         styleSelect.style.width = '100%';
-        styleSelect.style.padding = '8px 12px';
+        styleSelect.style.padding = '12px 16px';
         styleSelect.style.border = '1px solid #dadce0';
-        styleSelect.style.borderRadius = '4px';
+        styleSelect.style.borderRadius = '8px';
         styleSelect.style.fontSize = '14px';
-        styleSelect.style.marginBottom = '8px';
+        styleSelect.style.fontFamily = 'inherit';
+        styleSelect.style.backgroundColor = '#ffffff';
+        styleSelect.style.transition = 'border-color 0.2s ease, box-shadow 0.2s ease';
+        styleSelect.style.boxSizing = 'border-box';
+
+        styleSelect.addEventListener('focus', () => {
+            styleSelect.style.borderColor = '#1a73e8';
+            styleSelect.style.boxShadow = '0 0 0 2px rgba(26, 115, 232, 0.1)';
+        });
+        
+        styleSelect.addEventListener('blur', () => {
+            styleSelect.style.borderColor = '#dadce0';
+            styleSelect.style.boxShadow = 'none';
+        });
 
         // Add style options
         Object.entries(STYLE_OPTIONS).forEach(([key, style]) => {
@@ -990,20 +1020,36 @@
             styleSelect.appendChild(option);
         });
 
-        // Add preview button
+        styleGroup.appendChild(styleSelect);
+        styleMain.appendChild(styleGroup);
+        styleForm.appendChild(styleMain);
+        styleSection.appendChild(styleForm);
+        
+        // Footer with preview button
+        const styleFooter = document.createElement('div');
+        styleFooter.className = 'tab-editor-footer';
+        
+        const styleFooterLeft = document.createElement('div');
+        styleFooterLeft.className = 'tab-editor-footer-left';
+        // Empty left side for consistent layout
+        
+        const styleFooterRight = document.createElement('div');
+        styleFooterRight.className = 'tab-editor-footer-right';
+        
         const previewButton = document.createElement('button');
         previewButton.className = 'btn btn-secondary';
         previewButton.textContent = 'Preview Style';
-        previewButton.style.marginTop = '8px';
         previewButton.addEventListener('click', () => {
             const selectedStyle = styleSelect.value;
             applyStyle(selectedStyle);
             // Re-inject tabs to show new style
             setTimeout(injectCustomTabs, 100);
         });
-
-        styleSection.appendChild(styleSelect);
-        styleSection.appendChild(previewButton);
+        
+        styleFooterRight.appendChild(previewButton);
+        styleFooter.appendChild(styleFooterLeft);
+        styleFooter.appendChild(styleFooterRight);
+        styleSection.appendChild(styleFooter);
         modalContent.appendChild(styleSection);
 
         // Create tabs editor container
