@@ -21,6 +21,11 @@ gmail_tabs.js
 │   ├── CONFIG - Centralized constants (selectors, timing, storage keys)
 │   ├── DEFAULT_TABS - Pre-configured search tab examples
 │   └── STYLE_OPTIONS - 5 visual themes with CSS definitions
+├── State Management
+│   ├── customTabs - Persistent tab configurations
+│   ├── modalTabs - Temporary state for modal editing
+│   ├── currentStyle - Active style setting
+│   └── modalStyle - Temporary style for preview
 ├── Utility Modules
 │   ├── DOM - Element creation and manipulation helpers
 │   ├── Storage - Tampermonkey storage abstraction
@@ -29,11 +34,14 @@ gmail_tabs.js
 │   ├── findTabsContainer() - Gmail DOM element detection
 │   ├── injectCustomTabs() - Tab injection and rendering
 │   ├── executeSearch() - Gmail search execution
-│   └── updateActiveTab() - Tab state management
+│   ├── updateActiveTab() - Tab state management
+│   ├── applyStyle() - Permanent style application
+│   └── applyStyleTemporary() - Preview-only style application
 ├── UI Components
-│   ├── ModalComponents - Settings modal builders
-│   ├── TabEditorComponents - Form component builders
-│   └── createTabEditor() - Individual tab configuration UI
+│   ├── createSettingsModal() - Main settings interface
+│   ├── createTabEditor() - Individual tab configuration UI
+│   ├── initializeModalState() - Modal state initialization
+│   └── populateTabsEditor() - Modal content population
 └── Event Handling
     ├── MutationObserver - Gmail interface change detection
     ├── Keyboard shortcuts - Ctrl+Shift+T, Ctrl+Shift+[1-9]
@@ -45,6 +53,7 @@ gmail_tabs.js
 - **Modular utilities**: Functionality grouped into logical objects (DOM, Storage, etc.)
 - **Component-based UI**: Reusable functions for creating modal and form elements
 - **Configuration-driven**: Centralized CONFIG object for maintainability
+- **Temporary state management**: Modal operations use temporary state (modalTabs, modalStyle) to enable safe cancellation
 - **Fallback detection**: Multiple methods for finding Gmail's interface elements
 - **Event-driven updates**: Observers and listeners for reactive behavior
 
@@ -108,7 +117,9 @@ Since this is a userscript with DOM manipulation in a live Gmail environment, te
 5. Search execution functions correctly
 6. Tab highlighting responds to navigation
 7. Style switching works (all 5 styles)
-8. Keyboard shortcuts respond correctly
+8. Style preview works without permanent changes
+9. Cancel functionality preserves original state
+10. Keyboard shortcuts respond correctly
 
 # Cross-Browser Testing
 - Chrome with Tampermonkey
@@ -416,11 +427,12 @@ window.gmailTabs = {
 
 ### When to Update AGENTS.md
 
-- **Architecture changes**: New utility objects, major refactoring
-- **New testing procedures**: Additional browsers, testing steps
+- **Architecture changes**: New utility objects, major refactoring, state management updates
+- **New testing procedures**: Additional browsers, testing steps, modal interaction testing
 - **Security updates**: New restrictions, API changes
 - **Development workflow changes**: New tools, different procedures
 - **Style guide updates**: Coding conventions, naming changes
+- **UI/UX improvements**: Modal behavior changes, user interaction patterns
 
 ### Update Process
 

@@ -8,9 +8,9 @@ A powerful userscript that adds customizable search tabs to your Gmail inbox, al
 - **5 Beautiful Styles**: Choose from Minimal, Gmail Native, Horizontal, Pill, and Sidebar styles
 - **Visual Customization**: Set custom colors for each tab to match your workflow
 - **Keyboard Shortcuts**: Quick access with Ctrl+Shift+[1-9] for tabs and Ctrl+Shift+T for settings
-- **Live Preview**: Test your search queries directly from the settings modal
+- **Live Preview**: Test your search queries and preview style changes directly from the settings modal
 - **Smart Tab Highlighting**: Automatically highlights the active tab based on current search
-- **Easy Management**: Intuitive settings interface with drag-and-drop reordering (coming soon)
+- **Easy Management**: Intuitive settings interface with consistent styling and safe state management
 - **Persistent Storage**: Your settings are saved and restored across browser sessions
 
 ## 📋 Table of Contents
@@ -86,13 +86,15 @@ The script comes with 6 pre-configured tabs that demonstrate common Gmail workfl
    - **Search Query**: Gmail search syntax (see examples below)
    - **Color**: Choose a color to visually distinguish the tab
    - **Enabled**: Toggle to show/hide the tab
-4. **Test Your Query**: Click "🔍 Test Query" to preview results
-5. **Save**: Click "💾 Save Changes" to apply your settings
+4. **Preview Changes**: Use "Preview Style" to test different tab styles
+5. **Test Your Query**: Click "Test Query" to preview search results
+6. **Save**: Click "Save Changes" to apply your settings
 
 ### Pro Tips
 
 - **Start Simple**: Begin with basic queries like `label:important` or `from:boss@company.com`
 - **Use Colors Strategically**: Choose colors that match your mental model (red for urgent, green for money, blue for work)
+- **Preview Styles**: Use "Preview Style" to try different visual themes before committing
 - **Test Before Saving**: Always test your queries to ensure they return expected results
 - **Combine Operators**: Use AND, OR, and NOT to create sophisticated filters
 
