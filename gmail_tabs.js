@@ -542,7 +542,7 @@
 
         .tab-editor-footer-right {
             display: flex;
-            gap: 16px;
+            gap: 24px;
         }
 
         .gmail-tabs-modal .btn {
@@ -601,7 +601,7 @@
         .modal-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 8px;
+            gap: 24px;
             margin-top: 24px;
             padding-top: 16px;
             border-top: 1px solid #dadce0;
@@ -965,7 +965,7 @@
         // Header
         const styleHeader = document.createElement('div');
         styleHeader.className = 'tab-editor-header';
-        
+
         const styleTitle = document.createElement('h3');
         styleTitle.className = 'tab-editor-title';
         styleTitle.textContent = 'Tab Style Settings';
@@ -977,14 +977,14 @@
         // Form content
         const styleForm = document.createElement('div');
         styleForm.className = 'tab-editor-form';
-        
+
         const styleMain = document.createElement('div');
         styleMain.className = 'tab-editor-main';
-        
+
         // Style selector group
         const styleGroup = document.createElement('div');
         styleGroup.className = 'form-group';
-        
+
         const styleLabel = document.createElement('label');
         styleLabel.textContent = 'Choose Tab Style';
         styleGroup.appendChild(styleLabel);
@@ -1005,7 +1005,7 @@
             styleSelect.style.borderColor = '#1a73e8';
             styleSelect.style.boxShadow = '0 0 0 2px rgba(26, 115, 232, 0.1)';
         });
-        
+
         styleSelect.addEventListener('blur', () => {
             styleSelect.style.borderColor = '#dadce0';
             styleSelect.style.boxShadow = 'none';
@@ -1024,18 +1024,18 @@
         styleMain.appendChild(styleGroup);
         styleForm.appendChild(styleMain);
         styleSection.appendChild(styleForm);
-        
+
         // Footer with preview button
         const styleFooter = document.createElement('div');
         styleFooter.className = 'tab-editor-footer';
-        
+
         const styleFooterLeft = document.createElement('div');
         styleFooterLeft.className = 'tab-editor-footer-left';
         // Empty left side for consistent layout
-        
+
         const styleFooterRight = document.createElement('div');
         styleFooterRight.className = 'tab-editor-footer-right';
-        
+
         const previewButton = document.createElement('button');
         previewButton.className = 'btn btn-secondary';
         previewButton.textContent = 'Preview Style';
@@ -1045,7 +1045,7 @@
             // Re-inject tabs to show new style
             setTimeout(injectCustomTabs, 100);
         });
-        
+
         styleFooterRight.appendChild(previewButton);
         styleFooter.appendChild(styleFooterLeft);
         styleFooter.appendChild(styleFooterRight);
@@ -1133,7 +1133,7 @@
         // Header with editable tab name and color picker
         const header = document.createElement('div');
         header.className = 'tab-editor-header';
-        
+
         // Editable tab name input
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
@@ -1141,18 +1141,18 @@
         nameInput.value = tab.name || 'New Tab';
         nameInput.placeholder = 'Enter tab name';
         header.appendChild(nameInput);
-        
+
         // Header controls container
         const headerControls = document.createElement('div');
         headerControls.className = 'tab-editor-header-controls';
-        
+
         // Color picker
         const colorInput = document.createElement('input');
         colorInput.type = 'color';
         colorInput.className = 'tab-color color-picker';
         colorInput.value = tab.color;
         headerControls.appendChild(colorInput);
-        
+
         // Color hex display
         const colorHex = document.createElement('span');
         colorHex.textContent = tab.color;
@@ -1160,12 +1160,12 @@
         colorHex.style.fontSize = '12px';
         colorHex.style.color = '#5f6368';
         colorHex.style.minWidth = '60px';
-        
+
         // Update hex display when color changes
         colorInput.addEventListener('input', () => {
             colorHex.textContent = colorInput.value;
         });
-        
+
         headerControls.appendChild(colorHex);
         header.appendChild(headerControls);
         editor.appendChild(header);
@@ -1173,73 +1173,73 @@
         // Form with simplified layout - only search query
         const form = document.createElement('div');
         form.className = 'tab-editor-form';
-        
+
         const mainSection = document.createElement('div');
         mainSection.className = 'tab-editor-main';
-        
+
         // Search Query Group
         const queryGroup = document.createElement('div');
         queryGroup.className = 'form-group';
-        
+
         const queryLabel = document.createElement('label');
         queryLabel.textContent = 'Gmail Search Query';
         queryGroup.appendChild(queryLabel);
-        
+
         const queryTextarea = document.createElement('textarea');
         queryTextarea.className = 'tab-query';
         queryTextarea.placeholder = 'e.g., has:nouserlabels -in:sent in:inbox';
         queryTextarea.value = tab.query;
         queryGroup.appendChild(queryTextarea);
-        
+
         mainSection.appendChild(queryGroup);
         form.appendChild(mainSection);
         editor.appendChild(form);
-        
+
         // Footer with enabled checkbox and buttons
         const footer = document.createElement('div');
         footer.className = 'tab-editor-footer';
-        
+
         // Left side - enabled checkbox
         const footerLeft = document.createElement('div');
         footerLeft.className = 'tab-editor-footer-left';
-        
+
         const enabledCheckbox = document.createElement('input');
         enabledCheckbox.type = 'checkbox';
         enabledCheckbox.className = 'tab-enabled';
         enabledCheckbox.id = `enabled-${index}`;
         enabledCheckbox.checked = tab.enabled;
-        
+
         const enabledLabel = document.createElement('label');
         enabledLabel.textContent = 'Tab is enabled';
         enabledLabel.htmlFor = `enabled-${index}`;
         enabledLabel.style.margin = '0';
         enabledLabel.style.fontSize = '14px';
         enabledLabel.style.cursor = 'pointer';
-        
+
         footerLeft.appendChild(enabledCheckbox);
         footerLeft.appendChild(enabledLabel);
-        
+
         // Right side - action buttons
         const footerRight = document.createElement('div');
         footerRight.className = 'tab-editor-footer-right';
-        
+
         const testButton = document.createElement('button');
         testButton.className = 'btn btn-secondary';
         testButton.textContent = 'Test Query';
         testButton.addEventListener('click', () => {
             window.gmailTabs.testQuery(queryTextarea.value);
         });
-        
+
         const removeButton = document.createElement('button');
         removeButton.className = 'btn btn-danger';
         removeButton.textContent = 'Remove Tab';
         removeButton.addEventListener('click', () => {
             window.gmailTabs.removeTab(index);
         });
-        
+
         footerRight.appendChild(testButton);
         footerRight.appendChild(removeButton);
-        
+
         footer.appendChild(footerLeft);
         footer.appendChild(footerRight);
         editor.appendChild(footer);
