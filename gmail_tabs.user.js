@@ -935,9 +935,7 @@
         });
 
         // Also listen for popstate events (browser back/forward)
-        window.addEventListener('popstate', () => {
-            updateActiveTab();
-        });
+        window.addEventListener('popstate', updateActiveTab);
     }
 
     // Setup mutation observer for Gmail interface changes
