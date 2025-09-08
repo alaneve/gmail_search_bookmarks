@@ -869,6 +869,9 @@
         const encodedQuery = encodeURIComponent(query);
         const newUrl = `https://mail.google.com/mail/u/0/#search/${encodedQuery}`;
 
+        // Flag that we're programmatically changing the URL
+        window.gmailTabsProgrammaticNavigation = true;
+
         // Update URL and trigger Gmail navigation
         window.history.pushState({}, '', newUrl);
 
@@ -878,6 +881,11 @@
             searchInput.value = query;
             searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13 }));
         }
+
+        // Clear the flag after a short delay
+        setTimeout(() => {
+            window.gmailTabsProgrammaticNavigation = false;
+        }, 200);
 
         // Tab highlighting is handled by the click handler directly
     }
@@ -914,6 +922,9 @@
             const currentUrl = window.location.href;
             if (currentUrl !== lastUrl) {
                 lastUrl = currentUrl;
+                if (!window.gmailTabsProgrammaticNavigation) {
+                    lastClickedTabId = null;
+                }
                 setTimeout(updateActiveTab, 100);
             }
         });
@@ -923,7 +934,7 @@
             subtree: true
         });
 
-        // Also listen for popstate events
+        // Also listen for popstate events (browser back/forward)
         window.addEventListener('popstate', updateActiveTab);
     }
 
